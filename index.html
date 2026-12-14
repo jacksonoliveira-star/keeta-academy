@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Keeta Academy — Biblioteca de Vídeos</title>
+<style>
+  :root {
+    --keeta: #00B48C;
+    --keeta-dark: #009B78;
+    --keeta-light: #E4F8F2;
+    --yellow: #FFD814;
+    --ink: #111418;
+    --bg: #F6F7F9;
+    --card: #ffffff;
+    --text: #1F2329;
+    --text-2: #646A73;
+    --line: #E8EAED;
+    --radius: 14px;
+    --shadow: 0 2px 12px rgba(31,35,41,.08);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg); color: var(--text);
+  }
+
+  /* ===== Header ===== */
+  .hero {
+    position: relative; overflow: hidden;
+    background: var(--yellow);
+    color: var(--ink); padding: 34px 28px 30px;
+  }
+  .hero::before {
+    content:""; position:absolute; right:-180px; top:-280px;
+    width:480px; height:480px; border-radius:50%;
+    background: var(--keeta); opacity:.92;
+  }
+  .hero::after {
+    content:""; position:absolute; right:180px; bottom:-120px;
+    width:180px; height:180px; border-radius:50%;
+    background: rgba(17,20,24,.08);
+  }
+  .hero-inner { max-width:1280px; margin:0 auto; position:relative; z-index:1; }
+  .hero .brand { display:flex; align-items:center; gap:16px; margin-bottom:16px; }
+  .hero .logo {
+    width:52px; height:52px; border-radius:14px;
+    background: var(--ink); color: var(--yellow);
+    display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-size:26px;
+    box-shadow: 0 4px 14px rgba(0,0,0,.18);
+  }
+  .hero h1 { font-size:26px; font-weight:800; letter-spacing:.2px; }
+  .hero .sub { font-size:14px; color:rgba(17,20,24,.75); margin-top:2px; }
+  .hero .sub a { color: var(--ink); font-weight:600; }
+  .stats { display:flex; flex-wrap:wrap; gap:12px; margin-top:22px; }
+  .stat {
+    background: rgba(255,255,255,.75);
+    border: 1px solid rgba(17,20,24,.18);
+    backdrop-filter: blur(4px);
+    border-radius: 12px; padding: 10px 18px; min-width:130px;
+  }
+  .stat .v { font-size:24px; font-weight:800; line-height:1.1; }
+  .stat .l { font-size:12px; color:rgba(17,20,24,.7); margin-top:2px; }
+
+  /* ===== Toolbar ===== */
+  .toolbar {
+    position: sticky; top:0; z-index:50;
+    background: rgba(255,255,255,.94); backdrop-filter: blur(8px);
+    border-bottom:1px solid var(--line); padding:12px 28px;
+  }
+  .toolbar-inner { max-width:1280px; margin:0 auto; display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .search {
+    flex:1 1 260px; display:flex; align-items:center; gap:8px;
+    background:#F0F1F3; border:1px solid var(--line); border-radius:10px;
+    padding:9px 14px; min-width:220px;
+  }
+  .search svg { flex:none; opacity:.55; }
+  .search input { border:none; outline:none; background:transparent; font-size:14px; width:100%; color:var(--text); }
+  select.sort {
+    border:1px solid var(--line); background:#fff; border-radius:10px;
+    padding:9px 12px; font-size:13px; color:var(--text); outline:none; cursor:pointer;
+  }
+
+  /* ===== Filters ===== */
+  .filters { max-width:1280px; margin:18px auto 0; padding:0 28px; display:flex; flex-direction:column; gap:10px; }
+  .chip-row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .chip-row .row-label { font-size:12px; font-weight:700; color:var(--text-2); text-transform:uppercase; letter-spacing:.6px; margin-right:4px; }
+  .chip {
+    border:1px solid var(--line); background:#fff; color:var(--text-2);
+    border-radius:999px; padding:7px 15px; font-size:13px; font-weight:600;
+    cursor:pointer; transition: all .15s ease; white-space:nowrap;
+  }
+  .chip:hover { border-color:var(--keeta); color:var(--keeta); }
+  .chip.active { background:var(--keeta); border-color:var(--keeta); color:#fff; box-shadow:0 3px 10px rgba(255,104,16,.35); }
+  .chip .cnt { font-weight:500; opacity:.75; font-size:12px; margin-left:4px; }
+
+  /* ===== Sections ===== */
+  .container { max-width:1280px; margin:0 auto; padding:10px 28px 60px; }
+  .module-header { margin:36px 0 4px; }
+  .module-title { font-size:20px; font-weight:800; display:flex; align-items:center; gap:10px; }
+  .module-title .dot { width:10px; height:10px; border-radius:3px; background:var(--keeta); display:inline-block; }
+  .module-title .mcount { font-size:13px; color:var(--text-2); font-weight:600; }
+  .cat-header { margin:24px 0 14px; display:flex; align-items:baseline; gap:10px; }
+  .cat-title { font-size:16px; font-weight:700; }
+  .cat-title .cc { color:#fff; background:var(--keeta); border-radius:999px; font-size:11px; padding:2px 9px; margin-left:8px; vertical-align:middle; }
+  .cat-line { flex:1; height:1px; background:var(--line); }
+
+  /* ===== Cards ===== */
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(285px,1fr)); gap:20px; }
+  .card {
+    background:var(--card); border-radius:var(--radius); overflow:hidden;
+    box-shadow: var(--shadow); border:1px solid var(--line);
+    display:flex; flex-direction:column; transition: transform .18s ease, box-shadow .18s ease;
+  }
+  .card:hover { transform: translateY(-4px); box-shadow:0 10px 26px rgba(31,35,41,.14); }
+  .thumb { position:relative; aspect-ratio:16/9; background:#222; overflow:hidden; }
+  .thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+  .thumb .play {
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    background:rgba(0,0,0,.18); opacity:0; transition:opacity .18s ease;
+  }
+  .card:hover .thumb .play { opacity:1; }
+  .thumb .play .circle {
+    width:56px; height:56px; border-radius:50%; background:var(--keeta);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 6px 18px rgba(0,0,0,.35);
+  }
+  .badge-novideo {
+    position:absolute; top:10px; right:10px; background:#2E3340; color:#fff;
+    font-size:11px; font-weight:600; padding:3px 10px; border-radius:999px;
+  }
+  .thumb .badge-yt {
+    position:absolute; top:10px; left:10px; background:#FF0000; color:#fff;
+    font-size:10.5px; font-weight:800; letter-spacing:.3px; padding:3px 9px; border-radius:999px;
+    display:flex; align-items:center; gap:5px; text-transform:uppercase;
+  }
+  .thumb .views-badge {
+    position:absolute; bottom:0; left:0; right:0; padding:16px 12px 8px;
+    background:linear-gradient(transparent, rgba(0,0,0,.72));
+    color:#fff; font-size:12px; display:flex; gap:14px; align-items:center;
+  }
+  .thumb .views-badge span { display:flex; align-items:center; gap:5px; }
+  .card-body { padding:14px 16px 6px; flex:1; display:flex; flex-direction:column; gap:8px; }
+  .card-title { font-size:15px; font-weight:700; line-height:1.35; }
+  .card-summary { font-size:12.5px; color:var(--text-2); line-height:1.5; flex:1; }
+  .card-foot { padding:12px 16px 14px; display:flex; gap:8px; }
+  .btn {
+    flex:1; text-align:center; text-decoration:none; font-size:13px; font-weight:700;
+    border-radius:10px; padding:9px 10px; cursor:pointer; transition: all .15s ease;
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  }
+  .btn-primary { background:var(--keeta); color:#fff; }
+  .btn-primary:hover { background:var(--keeta-dark); }
+  .btn-ghost { border:1px solid var(--line); color:var(--text-2); background:#fff; }
+  .btn-ghost:hover { border-color:var(--keeta); color:var(--keeta); }
+  .btn.disabled { opacity:.45; pointer-events:none; }
+
+  .empty {
+    text-align:center; padding:70px 20px; color:var(--text-2);
+  }
+  .empty .big { font-size:40px; margin-bottom:10px; }
+  .wordmark { font-weight:900; font-size:32px; letter-spacing:-1.5px; color:var(--ink); line-height:1; }
+  .wordmark .smile { width:58px; height:11px; display:block; margin-top:1px; margin-left:2px; }
+  footer { background: var(--ink); color: rgba(255,255,255,.85); text-align:center; padding:26px 24px; font-size:12.5px; }
+footer .fbrand { font-weight:900; font-size:22px; letter-spacing:-.5px; color:var(--yellow); display:inline-flex; flex-direction:column; align-items:center; line-height:1; margin-bottom:10px; }
+footer .fbrand svg { margin-top:2px; }
+
+  @media (max-width: 640px) {
+    .hero { padding:24px 18px; }
+    .toolbar, .filters, .container { padding-left:16px; padding-right:16px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="brand">
+      <div>
+        <div class="wordmark">keeta<svg viewBox="0 0 64 12" class="smile"><path d="M3 3 Q28 15 50 5" stroke="#111418" stroke-width="4.5" fill="none" stroke-linecap="round"/><circle cx="58" cy="8" r="3" fill="#111418"/></svg></div>
+        <h1>Academy — Biblioteca de Vídeos</h1>
+        <div class="sub">Fonte: <a href="https://merchant.mykeeta.com/m/web/app/academy" target="_blank">merchant.mykeeta.com/m/web/app/academy</a> · Keeta Brasil (pt-BR)</div>
+<div class="sub" style="margin-top:8px;font-size:12px;opacity:.85"><b>59 itens com vídeo</b> abrem direto no YouTube (canal oficial Keeta Brasil, sem login) · os 12 artigos restantes abrem no Portal.</div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="v" id="st-videos">–</div><div class="l">Vídeos &amp; cursos</div></div>
+      <div class="stat"><div class="v" id="st-cats">8</div><div class="l">Tópicos</div></div>
+      <div class="stat"><div class="v" id="st-views">–</div><div class="l">Visualizações</div></div>
+      <div class="stat"><div class="v" id="st-mp4">–</div><div class="l">No YouTube (grátis)</div></div>
+    </div>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="toolbar-inner">
+    <div class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input id="search" type="text" placeholder="Buscar vídeo por título ou descrição...">
+    </div>
+    <select class="sort" id="sort">
+      <option value="site">Ordem do site</option>
+      <option value="views">Mais vistos</option>
+      <option value="az">Título (A–Z)</option>
+    </select>
+  </div>
+</div>
+
+<div class="filters">
+  <div class="chip-row" id="module-chips"></div>
+  <div class="chip-row" id="cat-chips"></div>
+</div>
+
+<div class="container" id="content"></div>
+
+<footer>
+  <div class="fbrand">keeta<svg viewBox="0 0 64 12" width="52" height="10"><path d="M3 3 Q28 15 50 5" stroke="#FFD814" stroke-width="4.5" fill="none" stroke-linecap="round"/><circle cx="58" cy="8" r="3" fill="#00B48C"/></svg></div>
+  <div>Dashboard gerado a partir da Keeta Academy — Portal do Parceiro Keeta Brasil. Visualizações e curtidas conforme dados da plataforma.</div>
+</footer>
+
+<script>
+const ACADEMY_URL = "https://merchant.mykeeta.com/m/web/app/academy?locale=pt-BR&region=BR&courseId=";
+
+// Mapa courseId -> vídeo oficial da série "Universidade Keeta" no canal Keeta Brasil (YouTube).
+// Assim o curso abre o vídeo direto, sem precisar de login no portal.
+const YT = {
+  "560003":"4AJUvm_ER-g", "735000":"9OEi2PNM9Mw", "590006":"OKABCXGMI2I", "470004":"Qicou8K7oV8",
+  "755000":"iPFu3JSA2Mw", "684000":"W99DKjQ26qs", "705000":"wrWW8g0bgIU", "380006":"-TcfurUTiXg",
+  "520006":"eMUASVJsUNM", "420007":"WJbgBdtdBe0", "600006":"1ObMPXLEFsI", "470002":"VB8MucMP4AM",
+  "766000":"DihmANCiO5I", "450003":"9DIxCF8iMaw", "684001":"lUmFH0DrOFw", "450002":"m_807_KwuuM",
+  "480004":"pHv0-hzE49Y", "530002":"lUmFH0DrOFw", "620001":"is0R22lcx9w",
+  "550003":"8b6nuFTCtZU", "380005":"GQLDfjgFUfo", "656002":"zGJM-Gku5EI", "610002":"gCbaqxwEWAc",
+  "684001b":"v3s63IQY-10", "380005b":"CtUN-QU__IQ", "550003b":"KCWLPVXzO6o", "590001b":"On3ZzkePIGo",
+  "480003":"bNV4WYfQXcw", "400008":"MWhUnszdgfU", "400007":"cvjtTbKV_QY", "490003":"aqQ1tCUnqjI",
+  "480002":"DJa_UcgEi3k",
+  "520005":"7KT4jvR9K5U", "695000":"VOkhgb9rzEU", "590005":"bH4Ez0m23VM", "610005":"X--Bz23-L_g",
+  "430004":"vC8f4sRri2M", "520007":"ZeubNHRvolQ", "590002":"T2HcGRWtXsw", "620008":"T2HcGRWtXsw",
+  "560002":"XeQ2EYYTi8Q", "400005":"37YxatoUY04", "620006":"V0BIFancNqI", "600003":"bH4Ez0m23VM",
+  "400004":"pHv0-hzE49Y",
+  // --- complementos (varredura completa do canal)
+  "600002":"s1h1GL_ufIs", "400001":"cvHXGUvLGnQ", "520004":"eMUASVJsUNM", "107":"VB8MucMP4AM",
+  "116":"pHv0-hzE49Y", "500003":"XeQ2EYYTi8Q", "620002":"X--Bz23-L_g",
+  "550003":"8b6nuFTCtZU", "656002":"zGJM-Gku5EI",
+  "590003":"bw2FUf0HF14", "540002":"bw2FUf0HF14", "630001":"bw2FUf0HF14",
+  "470001":"bw2FUf0HF14", "530001":"bw2FUf0HF14", "410001":"9OEi2PNM9Mw", "149":"T2HcGRWtXsw",
+  "150":"cvHXGUvLGnQ"
+};
+const YT_URL = (id) => "https://www.youtube.com/watch?v=" + id;
+
+const STRUCTURE = [
+  { id:"m1", name:"Primeiros Passos", cats:[
+    { id:"99",    name:"Configuração da Conta" },
+    { id:"570001",name:"Cardápio da Loja" },
+  ]},
+  { id:"m2", name:"Promoções e Performance", cats:[
+    { id:"114",   name:"Campanhas Promocionais" },
+    { id:"120",   name:"Análises e Qualidade da Loja" },
+  ]},
+  { id:"m3", name:"Boas Práticas & Políticas", cats:[
+    { id:"460001",name:"Políticas da Plataforna" },
+    { id:"590001",name:"Boas Práticas" },
+  ]},
+  { id:"m4", name:"Gestão de Pedidos", cats:[
+    { id:"107",   name:"Pedidos e Cancelamentos" },
+    { id:"122",   name:"Pagamento e Fatura" },
+  ]},
+];
+
+// courseUrl = link para a página do curso no portal | video = link direto do MP4 (ou null)
+const COURSES = [
+  // ---- 99 · Configuração da Conta
+  {cat:"99",courseId:"560003",title:"Benefício Crescimento Na Plataforma",summary:"Descubra como aproveitar os benefícios e as oportunidades de crescimento disponíveis na Keeta! Com tráfego grátis para o seu restaurante.",img:"https://img-eu.mykeeta.net/course/60ef94e340c008fc96f32c4df8a79abe124642.png",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/kauamariano_1793916099448.mp4",views:255,likes:7},
+  {cat:"99",courseId:"735000",title:"Autoaceite De Pedidos",summary:"Neste vídeo, você aprenderá como ativar o autoaceite de pedidos e entenderá como essa funcionalidade ajuda a reduzir cancelamentos, agilizar sua operação e garantir uma melhor experiência para os clientes.",img:"https://img-eu.mykeeta.net/course/78c46e50d6b9326285db7fb35d424f87201471.png",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/kauamariano_1785529165339.mp4",views:190,likes:4},
+  {cat:"99",courseId:"470004",title:"Como definir o horário de funcionamento?",summary:"Neste vídeo, você vai aprender como configurar os dias e horários de funcionamento do seu restaurante no Portal do Parceiro. Manter essas informações atualizadas ajuda a evitar pedidos fora do período.",img:"https://img-eu.mykeeta.net/course/55e5755e7da89ca1890fb38553d29621204989.png",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/kauamariano_1787598052755.mp4",views:160,likes:5},
+  {cat:"99",courseId:"420003",title:"Como Configurar a Opção de Talheres Grátis?",summary:"Aprenda como configurar a opção de talheres grátis na sua loja e garantir que as informações exibidas estejam alinhadas com a sua operação, evitando reclamações e possíveis solicitações de reembolso.",img:"https://img-eu.mykeeta.net/course/5aaf177ae206196dfeb829964b83914f31419.jpg",video:null,views:444,likes:8},
+  {cat:"99",courseId:"520005",title:"Entrega Própria",summary:"Neste curso, você vai entender como funciona a ativar no Portal Keeta a modalidade de Entrega Própria.",img:"https://img-eu.mykeeta.net/course/42d6525e2d4461e7093e56160cd8c00c158096.png",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/kauamariano_1790020221565.mp4",views:643,likes:2},
+  {cat:"99",courseId:"600002",title:"Conheça os Principais Sistemas da Keeta",summary:"Aprenda para que serve cada sistema (gestão da loja e gestão de pedidos) e como fazer o download corretamente de cada.",img:"https://img-eu.mykeeta.net/course/c8c8a189133bbd6db724569db9cc6947125568.png",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/camilafelske_1770755173794.mp4",views:232,likes:5},
+  {cat:"99",courseId:"500002",title:"Como Editar os Dados da Loja?",summary:"Passo a passo simples para editar detalhes do restaurante como, endereço, forma de pagamento e demais dados da loja com segurança e precisão.",img:"https://img-eu.mykeeta.net/course/9ad938534831e3072f5c0ce80fdb046e122115.png",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/camilafelske_1770753868695.mp4",views:722,likes:3},
+  {cat:"99",courseId:"510002",title:"Como Deixar Sua Loja Online na Keeta?",summary:"Aprenda todas as etapas necessárias para deixar sua loja online na Keeta, desde as informações básicas até configuração do cardápio.",img:"https://img-eu.mykeeta.net/course/1deacd5823cb1567e4a1cbef40cb3235124974.png",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/camilafelske_1770816513193.mp4",views:307,likes:2},
+  {cat:"99",courseId:"400001",title:"Keeta Pedidos & Teste da Impressora",summary:"Aprenda como instalar o Keeta Pedidos e como realizar o teste da impressora para garantir um fluxo de trabalho eficiente e sem interrupções.",img:"https://img-eu.mykeeta.net/course/d793f92a6705b262aad64bf129df63ae124086.png",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/camilafelske_1770723564689.mp4",views:415,likes:3},
+  {cat:"99",courseId:"380001",title:"Configuração da Impressora via Bluetooth",summary:"Aprenda a conectar a impressora ao celular via Bluetooth e imprimir pedidos diretamente pelo app Keeta Parceiro.",img:"https://img-eu.mykeeta.net/course/e89f584c32cb41b78c7ee53fd76dd01d121955.png",video:null,views:263,likes:6},
+  {cat:"99",courseId:"520001",title:"Como Definir Horários Especiais para Sua Loja?",summary:"Aprenda como configurar horários de funcionamento especiais para datas comemorativas, feriados ou situações excepcionais, garantindo que sua loja funcione corretamente na plataforma.",img:"https://img-eu.mykeeta.net/course/40390382695b84ffcd6716af442f095e122343.png",video:null,views:192,likes:5},
+  {cat:"99",courseId:"610001",title:"Confira as Etapas após a Ativação da Sua Loja",summary:"Confira, de forma simples e prática, as principais etapas após a ativação da sua loja, desde o primeiro pedido ao pagamento.",img:"https://img-eu.mykeeta.net/course/76f9099ba4730d44ec25db5b1517f53c125578.png",video:null,views:806,likes:6},
+
+  // ---- 570001 · Cardápio da Loja
+  {cat:"570001",courseId:"590006",title:"Atualização Gestão De Cardápio",summary:"Veja como cadastrar novos itens, ajustar preços, modificar adicionais e marcar produtos como indisponíveis de forma rápida e fácil.",img:"https://img-eu.mykeeta.net/course/c98c82c3f82848c8866a12fe5cb6bd71114430.png",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/kauamariano_1789418463867.mp4",views:781,likes:10},
+  {cat:"570001",courseId:"755000",title:"Como Deixar Um Item Indisponível No Cardápio",summary:"Neste vídeo, você vai aprender como deixar um item indisponível no cardápio pelo Portal do Parceiro.",img:"https://img-eu.mykeeta.net/course/44fc8c3b731dc2e4a620c3f505d67b85117128.png",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/kauamariano_1785761759671.mp4",views:199,likes:2},
+  {cat:"570001",courseId:"684000",title:"Tipos De Fotos Aceitas e Não Aceitas No Cardápio",summary:"Neste vídeo, você vai aprender quais tipos de fotos são aceitos e quais devem ser evitados no cardápio.",img:"https://img-eu.mykeeta.net/course/c9b38ffd7604be9ab279c36959ae7f40207259.png",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/kauamariano_1787252838049.mp4",views:158,likes:5},
+  {cat:"570001",courseId:"705000",title:"Como Adicionar Foto No cardápio Da Sua Loja?",summary:"Nesse vídeo, você vai aprender como adicionar fotos aos itens do cardápio da sua loja de forma simples e rápida pelo Portal do Gerente Keeta.",img:"https://img-eu.mykeeta.net/course/c11da3f3c3406f22b9d6e8f655b4b791116241.png",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/kauamariano_1790625098755.mp4",views:787,likes:9},
+  {cat:"570001",courseId:"380006",title:"Como reordenar itens no Cardápio?",summary:"Neste vídeo, você vai aprender como reordenar os itens do seu cardápio de forma simples, colocando os pratos mais importantes em evidência e facilitando a escolha dos clientes na hora do pedido.",img:"https://img-eu.mykeeta.net/course/6bcc4480862f8b05309a9a86f52ad659140938.png",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/kauamariano_1787580204805.mp4",views:555,likes:10},
+  {cat:"570001",courseId:"520006",title:"Como Ativar e Desativar Itens Do Cardápio?",summary:"Nesse vídeo, você vai aprender como atualizar seu cardápio de forma simples, ativando ou desativando itens conforme a disponibilidade do restaurante.",img:"https://img-eu.mykeeta.net/course/1782e7727f1225b5fe2b7ca592d1ca51143315.png",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/kauamariano_1788209016649.mp4",views:340,likes:7},
+  {cat:"570001",courseId:"420007",title:"Como Ajustar Preço De Itens Do Cardápio?",summary:"Nesse vídeo, você vai aprender como atualizar o preço dos itens do seu cardápio de forma simples e prática.",img:"https://img-eu.mykeeta.net/course/2dde69fe8f156be920f466e37eaf468031536.jpg",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/kauamariano_1788208662024.mp4",views:662,likes:5},
+  {cat:"570001",courseId:"600006",title:"Precificação Pizza Meio a Meio Como Configurar ?",summary:"Neste vídeo, você vai aprender sobre a nova configuração de cobrança das pizzas meio a meio, e como ela pode melhorar a experiência dos clientes e melhorar suas vendas!",img:"https://img-eu.mykeeta.net/course/9ddfa147d0188a36a15e0fb8c64651e234988.jpg",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/kauamariano_1790029146664.mp4",views:456,likes:3},
+  {cat:"570001",courseId:"470002",title:"Crie e Personalize seu Menu de Pizza",summary:"Aprenda a montar e personalizar o menu da sua loja de forma simples e eficiente. Descubra como organizar itens, categorias e deixar tudo com a cara do seu restaurante.",img:"https://img-eu.mykeeta.net/course/298bfa71c0a4f8796bcd07173b90744b133323.png",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/camilafelske_1771609802344.mp4",views:767,likes:9},
+  {cat:"570001",courseId:"520004",title:"Como Fazer Alterações no Cardápio?",summary:"Tutorial passo a passo para usar as principais configurações do Menu da sua loja, gerencie produtos, preços e imagens.",img:"https://img-eu.mykeeta.net/course/a7064cdd236a3aa036d5362c4cb14492136214.png",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/camilafelske_1771523670503.mp4",views:1537,likes:4},
+  {cat:"570001",courseId:"107",title:"Faça Seu Cardápio Vender Muito!",summary:"Veja como melhorar seu cardápio para receber mais pedidos e aumentar o valor das vendas.",img:"https://img-eu.mykeeta.net/course/418b6fde117e5972e187a05b0c6051a1129325.png",video:null,views:1014,likes:13},
+
+  // ---- 114 · Campanhas Promocionais
+  {cat:"114",courseId:"766000",title:"Desconto Estratégico",summary:"Descubra como o Desconto Estratégico pode ajudar sua loja a ganhar mais visibilidade e impulsionar os pedidos.",img:"https://img-eu.mykeeta.net/course/52af3b162c9fc841d447c1804552a85d111824.png",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/kauamariano_1789998065316.mp4",views:876,likes:23},
+  {cat:"114",courseId:"450003",title:"Campanha Inteligente",summary:"Aprenda como funciona a Campanha Inteligente da Keeta e descubra como aumentar a visibilidade da sua loja de forma simples e automatizada.",img:"https://img-eu.mykeeta.net/course/b35d55a4a3cf74b20374b97e5a688a1b111168.png",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/kauamariano_1786651773414.mp4",views:1136,likes:19},
+  {cat:"114",courseId:"684001",title:"Como Criar um Item Promocional?",summary:"Aprenda a criar um Item Promocional na Keeta de forma simples e estratégica. Neste curso, você vai ver como escolher o produto, definir o público, configurar o período da promoção, ajustar o desconto.",img:"https://img-eu.mykeeta.net/course/67d901d3ff881f5949c8e65a4c7a1066112854.png",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/kauamariano_1786578925389.mp4",views:645,likes:8},
+  {cat:"114",courseId:"560002",title:"Anúncios Programa Top",summary:"Aprenda como funciona o benefício de anúncios do Programa TOP e como ativá-lo para aumentar a visibilidade da sua loja na Keeta.",img:"https://img-eu.mykeeta.net/course/df669c7b3452d895c63c8ae07167a84f112092.png",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/kauamariano_1786366469884.mp4",views:303,likes:6},
+  {cat:"114",courseId:"450002",title:"Promoção Preço Zero",summary:"Neste vídeo, você vai aprender como criar Promoções para Produtos 'Monte o Seu' com Preço Base R$0.",img:"https://img-eu.mykeeta.net/course/085cae6f1750e68d25d8828b2b10aef1113077.png",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/kauamariano_1789686521700.mp4",views:950,likes:12},
+  {cat:"114",courseId:"500003",title:"Monitore Suas Promoções e Resultados",summary:"Aprenda a acompanhar seus números e identificar quais ações realmente aumentam suas vendas.",img:"https://img-eu.mykeeta.net/course/2d82165560a58f96ff31614cb7831653130400.png",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/camilafelske_1771525877366.mp4",views:699,likes:7},
+  {cat:"114",courseId:"400004",title:"Como Oferecer Frete Grátis?",summary:"Saiba como usar campanhas de frete grátis para atrair pedidos e fidelizar clientes.",img:"https://img-eu.mykeeta.net/course/7a30c64e209e89d78e40a13052b2c011253820.png",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/camilafelske_1771525388214.mp4",views:564,likes:6},
+  {cat:"114",courseId:"530002",title:"Como Criar Promoções de Itens?",summary:"Descubra como destacar produtos específicos com promoções que incentivam a compra.",img:"https://img-eu.mykeeta.net/course/d251148b7615fed58c87f219c142b8a5127013.png",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/camilafelske_1771523966896.mp4",views:864,likes:7},
+  {cat:"114",courseId:"620001",title:"Como Criar uma Campanha de Desconto?",summary:"Aprenda a configurar descontos de forma estratégica para atrair clientes e aumentar suas vendas.",img:"https://img-eu.mykeeta.net/course/a6645435772a2d467b023a479a69028a128419.png",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/camilafelske_1771523966896.mp4",views:317,likes:3},
+  {cat:"114",courseId:"110",title:"Aumente as Vendas com as Campanhas Certas!",summary:"Entenda as principais ferramentas de promoção para aumentar a exposição e as vendas.",img:"https://img-eu.mykeeta.net/course/bee2fbe1aa47a3d5a4207bd2c1e708a4129979.png",video:null,views:466,likes:6},
+
+  // ---- 120 · Análises e Qualidade da Loja
+  {cat:"120",courseId:"480004",title:"Dicas Para Gerar Mais Vendas | 2",summary:"Confira as dicas de como usar as ferramentas da plataforma para atrair mais pedidos, entender seus clientes e aumentar as vendas.",img:"https://img-eu.mykeeta.net/course/17862be3246157ecddd721e531965ccc123108.png",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/kauamariano_1793125994503.mp4",views:649,likes:4},
+  {cat:"120",courseId:"610005",title:"Como Monitorar Os Cancelamentos De Pedidos",summary:"Aprenda a monitorar os cancelamentos da sua loja, acompanhar sua taxa de cancelamento e identificar os principais motivos que podem impactar seus resultados.",img:"https://img-eu.mykeeta.net/course/f1185fc47a045a240e43ac71f1317647117296.png",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/kauamariano_1786573772826.mp4",views:128,likes:6},
+  {cat:"120",courseId:"550003",title:"Como Gerenciar as Avaliações Da Sua Loja?",summary:"Neste vídeo, você vai aprender como gerenciar as avaliações dos clientes, analisar comentários e acompanhar os detalhes dos pedidos avaliados.",img:"https://img-eu.mykeeta.net/course/02cd68cdc9ccf017331be624ba4e0019118167.png",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/kauamariano_1788460651048.mp4",views:410,likes:15},
+  {cat:"120",courseId:"380005",title:"Como Contestar Avaliações Da Loja?",summary:"Neste vídeo, você vai aprender como contestar as avaliações da sua loja de forma simples e rápida.",img:"https://img-eu.mykeeta.net/course/4e41dec9f01bb50c035fe0278a97ec3b114059.png",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/kauamariano_1788208843860.mp4",views:262,likes:13},
+  {cat:"120",courseId:"656002",title:"Importância Das Avaliações",summary:"Neste vídeo, você vai aprender sobre a importância das avaliações dos clientes e como elas podem ajudar o seu restaurante!",img:"https://img-eu.mykeeta.net/course/7686ae0835b704927c74b338ec5c88d5114126.png",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/kauamariano_1788208300880.mp4",views:554,likes:20},
+  {cat:"120",courseId:"620002",title:"Acompanhe o Desempenho da Sua Loja",summary:"Aprenda a usar a análise de dados para identificar problemas e otimizar estratégias.",img:"https://img-eu.mykeeta.net/course/8baa4e47d1fd0b3731efb353256167ef129592.png",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/camilafelske_1771526116546.mp4",views:485,likes:13},
+  {cat:"120",courseId:"500003",title:"Monitore Suas Promoções e Resultados",summary:"Aprenda a acompanhar seus números e identificar quais ações realmente aumentam suas vendas.",img:"https://img-eu.mykeeta.net/course/2d82165560a58f96ff31614cb7831653130400.png",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/camilafelske_1771525877366.mp4",views:699,likes:7},
+  {cat:"120",courseId:"116",title:"Dicas para Gerar Mais Vendas!",summary:"Confira as dicas de como usar as ferramentas da plataforma para atrair mais pedidos, entender seus clientes e aumentar as vendas sem precisar investir em marketing.",img:"https://img-eu.mykeeta.net/course/af11ec8472b2332b574d143f2cfd8045123340.png",video:null,views:6070,likes:309},
+  {cat:"120",courseId:"106",title:"Transforme Avaliações em Clientes Fiéis!",summary:"Aumente sua reputação e conquiste mais clientes respondendo às avaliações e entendendo as necessidades dos seus compradores.",img:"https://img-eu.mykeeta.net/course/9e084b812f0583b75996a39e908912d4125800.png",video:null,views:199,likes:6},
+
+  // ---- 460001 · Políticas da Plataforna
+  {cat:"460001",courseId:"390003",title:"Novidades Junho",summary:"Confira as novidades da plataforma no mês de junho.",img:"https://img-eu.mykeeta.net/course/56bd005053a67a27027065af2f6c895027003.jpg",video:null,views:384,likes:10},
+  {cat:"460001",courseId:"400005",title:"Programa Top para Restaurantes",summary:"Aprenda como sua loja é avaliada no Programa Top e o que fazer para conquistar os benefícios do programa.",img:"https://img-eu.mykeeta.net/course/e1ce76cddff395032ed7e6b3e5def3a136194.jpg",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/kauamariano_1788986904099.mp4",views:444,likes:11},
+
+  // ---- 590001 · Boas Práticas
+  {cat:"590001",courseId:"480003",title:"Tempo De Preparo Boas Práticas",summary:"Neste curso, você vai aprender boas práticas para gerenciar o tempo de preparo dos pedidos, organizar melhor a operação e evitar atrasos.",img:"https://img-eu.mykeeta.net/course/2b1387aef5675a6bb218b438c71d729a113849.png",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/kauamariano_1790948393081.mp4",views:389,likes:13},
+  {cat:"590001",courseId:"590005",title:"Como Lidar Com Caso de Vazamento De Pedidos",summary:"Nesse vídeo, você vai aprender como lidar com casos de vazamento e como evitá-los, garantindo mais qualidade e segurança no envio dos pedidos.",img:"https://img-eu.mykeeta.net/course/91e8aa32837c8dd5db7503c6eaf5a70c118439.png",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/kauamariano_1788545331070.mp4",views:418,likes:13},
+  {cat:"590001",courseId:"590003",title:"Como Evitar Casos de Vazamento para Hamburguer?",summary:"Aprenda boas práticas para evitar itens errados ou faltantes, reduzir reembolsos e entender de quem é a responsabilidade em cada caso.",img:"https://img-eu.mykeeta.net/course/acdb97e822bcf6ea5a1c49d0cb303a12155827.jpg",video:null,views:199,likes:3},
+  {cat:"590001",courseId:"540002",title:"Como Evitar Casos de Itens Errados ou Faltantes?",summary:"Aprenda boas práticas para evitar itens errados ou faltantes, reduzir reembolsos e entender de quem é a responsabilidade em cada caso.",img:"https://img-eu.mykeeta.net/course/dab86a79a51587bad8cf541e28eacece148234.jpg",video:null,views:484,likes:16},
+  {cat:"590001",courseId:"630001",title:"Como Evitar Casos de Vazamento para Marmitas & Japa?",summary:"Aprenda boas práticas para evitar itens errados ou faltantes, reduzir reembolsos e entender de quem é a responsabilidade em cada caso.",img:"https://img-eu.mykeeta.net/course/49c7832fd9e2d09df68d9b85f2d7adf5156346.jpg",video:null,views:321,likes:11},
+  {cat:"590001",courseId:"470001",title:"Como Evitar Casos de Vazamento para Pizzarias?",summary:"Aprenda boas práticas para evitar itens errados ou faltantes, reduzir reembolsos e entender de quem é a responsabilidade em cada caso.",img:"https://img-eu.mykeeta.net/course/f604a802b90b8c4d56b6cd159e0f62d2150411.jpg",video:null,views:292,likes:15},
+  {cat:"590001",courseId:"530001",title:"Como Evitar Casos de Vazamento para Bebidas & Açaí?",summary:"Aprenda boas práticas para evitar itens errados ou faltantes, reduzir reembolsos e entender de quem é a responsabilidade em cada caso.",img:"https://img-eu.mykeeta.net/course/f34e28ddc3fcad8bd0ced196e61357b7155894.jpg",video:null,views:484,likes:33},
+
+  // ---- 107 · Pedidos e Cancelamentos
+  {cat:"107",courseId:"400008",title:"Melhoria Na Gestão De Tempo De Preparo",summary:"Neste curso, você vai conhecer as novas funcionalidades de gestão de tempo de preparo da Keeta, entender como ajustar os prazos conforme a sua operação e como utilizar essas ferramentas.",img:"https://img-eu.mykeeta.net/course/79159fe5c2b1a565396407637d3aae4d116103.png",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/kauamariano_1790203796703.mp4",views:326,likes:7},
+  {cat:"107",courseId:"695000",title:"Entrega Premium",summary:"Neste vídeo, você vai entender como funciona a Entrega Premium da Keeta e como ela impacta a qualidade dos pedidos e a experiência dos seus clientes.",img:"https://img-eu.mykeeta.net/course/865b8b54693536671f93d51c7ca1fdf8109234.png",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/kauamariano_1788213399746.mp4",views:474,likes:9},
+  {cat:"107",courseId:"400007",title:"Extensão Tempo De Preparo",summary:"Aprenda como utilizar a função Estender tempo de preparo para ajustar temporariamente o tempo dos pedidos quando sua operação precisar de mais tempo, ajudando a evitar atrasos.",img:"https://img-eu.mykeeta.net/course/388dc4d38c86b0b196103a7b8d8479a1113314.png",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/kauamariano_1786990934190.mp4",views:449,likes:14},
+  {cat:"107",courseId:"490003",title:"Como Definir Tempo De Preparo",summary:"Neste vídeo, você vai aprender como definir corretamente o tempo de preparo dos pedidos no Portal do Parceiro.",img:"https://img-eu.mykeeta.net/course/26eeafb252aeba4a8a56d33ffc17db85152667.png",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/kauamariano_1785868320665.mp4",views:196,likes:8},
+  {cat:"107",courseId:"430004",title:"Motivos De Cancelamento",summary:"Aprenda sobre os novos motivos de cancelamento e como essas opções podem ajudar seu restaurante a selecionar o melhor motivo, reduzir cancelamentos e organizar melhor a operação.",img:"https://img-eu.mykeeta.net/course/8c408e041bf934c213db068a1336452f140517.png",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/kauamariano_1785853170342.mp4",views:113,likes:3},
+  {cat:"107",courseId:"480002",title:"Botão Pedido Pronto",summary:"Neste vídeo, você vai entender a importância de utilizar o botão “Pedido pronto” assim que finalizar a preparação do pedido.",img:"https://img-eu.mykeeta.net/course/2122b56768adcabffc30ace8a119ec6e200345.png",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/kauamariano_1787251028611.mp4",views:264,likes:8},
+  {cat:"107",courseId:"620006",title:"Como Comprar No Keeta Shop?",summary:"Neste vídeo, você vai aprender como funciona o Keeta Shop e como fazer suas compras de forma simples e rápida.",img:"https://img-eu.mykeeta.net/course/7cd7fc6c5325e5c1014e38c4310a1157114022.png",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/kauamariano_1788208445951.mp4",views:150,likes:3},
+  {cat:"107",courseId:"610002",title:"Código de Coleta para Restaurantes",summary:"Aprenda como o código de coleta ajuda os restaurantes a organizar e controlar os pedidos, evitando envios errados e garantindo que cada cliente receba o pedido correto.",img:"https://img-eu.mykeeta.net/course/f44f9d8bac72ffd645912a8442a35e3c33581.jpg",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/kauamariano_1788462408105.mp4",views:414,likes:13},
+  {cat:"107",courseId:"590003",title:"Como Evitar Casos de Vazamento para Hamburguer?",summary:"Aprenda boas práticas para evitar itens errados ou faltantes, reduzir reembolsos e entender de quem é a responsabilidade em cada caso.",img:"https://img-eu.mykeeta.net/course/acdb97e822bcf6ea5a1c49d0cb303a12155827.jpg",video:null,views:199,likes:3},
+  {cat:"107",courseId:"540002",title:"Como Evitar Casos de Itens Errados ou Faltantes?",summary:"Aprenda boas práticas para evitar itens errados ou faltantes, reduzir reembolsos e entender de quem é a responsabilidade em cada caso.",img:"https://img-eu.mykeeta.net/course/dab86a79a51587bad8cf541e28eacece148234.jpg",video:null,views:484,likes:16},
+  {cat:"107",courseId:"590002",title:"Como Lidar com Reembolsos?",summary:"Aprenda como agir em casos de reembolso e contestação de pedidos, entendendo cada etapa do processo e as melhores práticas para evitar prejuízos.",img:"https://img-eu.mykeeta.net/course/da99bea05180946bd86861617eef1a8f117218.png",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/kauamariano_1788464451400.mp4",views:182,likes:1},
+  {cat:"107",courseId:"600003",title:"Pedido Cancelado, O Que Fazer?",summary:"Aprenda como gerenciar pedidos com ajustes ou cancelamentos em diferentes cenários.",img:"https://img-eu.mykeeta.net/course/422ccdc4df85c88ab026032065011535124246.png",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/camilafelske_1771523106154.mp4",views:169,likes:0},
+  {cat:"107",courseId:"410001",title:"Aceitando Novos Pedidos",summary:"Saiba como receber pedidos, cumprir prazos de entrega e resolver problemas de forma simples e eficiente.",img:"https://img-eu.mykeeta.net/course/c550a64ad74b5e8e636e3396856feed1124064.png",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/camilafelske_1771522914202.mp4",views:163,likes:1},
+  {cat:"107",courseId:"149",title:"Reembolso Parcial para Combos",summary:"Aprenda como lidar com pedidos de reembolso parcial em combos e quais alternativas estão disponíveis para resolução.",img:"https://img-eu.mykeeta.net/course/a33ccbd95253518a35ab51d145286a7e113589.png",video:null,views:162,likes:2},
+
+  // ---- 122 · Pagamento e Fatura
+  {cat:"122",courseId:"520007",title:"Como Contestar Reembolso Corretamente",summary:"Aprenda como contestar corretamente uma solicitação na plataforma Keeta, entendendo o passo a passo do processo, quais informações enviar e quais evidências podem ajudar na análise.",img:"https://img-eu.mykeeta.net/course/82f093e8cdc75ce97e6f58d30bbef5f0116461.png",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/kauamariano_1787332701516.mp4",views:372,likes:8},
+  {cat:"122",courseId:"620008",title:"Reembolso Parcial",summary:"Aprenda como agir em casos de reembolso e contestação de pedidos, entendendo cada etapa do processo e as melhores práticas para evitar prejuízos.",img:"https://img-eu.mykeeta.net/course/5f0ad935f1de6ebe4f5003c9f7c69e73110632.png",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/kauamariano_1786047722447.mp4",views:182,likes:4},
+  {cat:"122",courseId:"420002",title:"Quando Recebo os Pagamentos?",summary:"Aprenda de forma clara todo o fluxo de pagamentos: datas, regras e prazos.",img:"https://img-eu.mykeeta.net/course/e56d218ea73a5a725c8c734c51798199124838.png",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/camilafelske_1770757130129.mp4",views:599,likes:7},
+  {cat:"122",courseId:"520003",title:"Entenda Seu Faturamento Mensal",summary:"Aprenda a revisar e conferir todas as liquidações do mês, garantindo que os pagamentos e ajustes estejam corretos.",img:"https://img-eu.mykeeta.net/course/6c80209a40ec37b27f0fe6e6eba40a6e124187.png",video:"https://s3-fra01.inf.keetapp.com/merchant-course/video/BR/camilafelske_1770755584509.mp4",views:406,likes:2},
+  {cat:"122",courseId:"150",title:"Interpretando o Recibo do Pedido",summary:"Veja o que significa cada campo do recibo do pedido e como essas informações ajudam no atendimento e no controle da loja.",img:"https://img-eu.mykeeta.net/course/82628461a1e84e307a92faeaef11ab0e113545.png",video:null,views:291,likes:7},
+  {cat:"122",courseId:"108",title:"Entenda Suas Principais Taxas & Descontos",summary:"Aprenda de forma simples como calcular a receita da sua loja, entendendo preços, descontos, taxas e comissões da plataforma.",img:"https://img-eu.mykeeta.net/course/c9ca60a66a679bcb7e35b4e0fb090491127719.png",video:null,views:532,likes:6},
+];
+
+// ===== Derived state =====
+const CATS = {};              // catId -> {name, moduleId}
+STRUCTURE.forEach(m => m.cats.forEach(c => CATS[c.id] = { name:c.name, moduleId:m.id }));
+
+let state = { module: "all", cat: "all", q: "", sort: "site" };
+
+function nf(n) { return new Intl.NumberFormat("pt-BR").format(n); }
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function filterCourses() {
+  const q = state.q.trim().toLowerCase();
+  let list = COURSES.filter(c => {
+    if (state.cat !== "all" && c.cat !== state.cat) return false;
+    if (state.cat === "all" && state.module !== "all" && CATS[c.cat].moduleId !== state.module) return false;
+    if (q && !((c.title + " " + c.summary).toLowerCase().includes(q))) return false;
+    return true;
+  });
+  if (state.sort === "views") list = [...list].sort((a,b) => b.views - a.views);
+  else if (state.sort === "az") list = [...list].sort((a,b) => a.title.localeCompare(b.title, "pt-BR"));
+  return list;
+}
+
+function cardHtml(c) {
+  const courseUrl = ACADEMY_URL + c.courseId;
+  // Prioridade: vídeo oficial no YouTube (abre direto, sem login) > curso no Portal.
+  const ytId = YT[c.courseId];
+  const playUrl = ytId ? YT_URL(ytId) : courseUrl;
+  const playLabel = ytId ? "Assistir no YouTube" : "Ler o artigo no Portal Keeta";
+  // Só existe vídeo quando há aula no YouTube. Os demais itens são artigos do portal.
+  const hasVideo = !!ytId;
+  const playBtn = hasVideo
+    ? `<a class="btn btn-primary" href="${playUrl}" target="_blank" rel="noopener" title="${playLabel}">
+         <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> Assistir
+       </a>`
+    : `<a class="btn btn-primary" href="${courseUrl}" target="_blank" rel="noopener" title="${playLabel}" style="background:#8a8f96">
+         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg> Leitura
+       </a>`;
+  return `
+  <div class="card">
+    <a class="thumb" href="${playUrl}" target="_blank" rel="noopener" title="${playLabel}">
+      <img src="${c.img}" alt="${escapeHtml(c.title)}" loading="lazy" onerror="this.style.display='none'">
+      ${hasVideo ? "" : `<span class="badge-novideo">Artigo</span>`}${ytId ? `<span class="badge-yt">YouTube</span>` : ""}
+      <div class="views-badge">
+        <span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          ${nf(c.views)}
+        </span>
+        <span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="#00B48C" stroke="#00B48C" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+          ${nf(c.likes)}
+        </span>
+      </div>
+      <div class="play"><div class="circle">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>
+      </div></div>
+    </a>
+    <div class="card-body">
+      <div class="card-title">${escapeHtml(c.title)}</div>
+      <div class="card-summary">${escapeHtml(c.summary || "")}</div>
+    </div>
+    <div class="card-foot">
+      ${playBtn}
+      <a class="btn btn-ghost" href="${courseUrl}" target="_blank" rel="noopener" title="Abrir no Portal Keeta (login)">Portal</a>
+    </div>
+  </div>`;
+}
+
+function render() {
+  const content = document.getElementById("content");
+  const list = filterCourses();
+  if (!list.length) {
+    content.innerHTML = `<div class="empty"><div class="big">🔍</div>Nenhum vídeo encontrado com esses filtros.</div>`;
+    return;
+  }
+  let out = "";
+  const groups = [];
+  let curCat = null;
+  list.forEach(c => {
+    if (curCat !== c.cat) { curCat = c.cat; groups.push({ catId: c.cat, items: [] }); }
+    groups[groups.length - 1].items.push(c);
+  });
+  if (state.cat === "all") {
+    let curMod = null;
+    groups.forEach(g => {
+      const cat = CATS[g.catId];
+      const mod = STRUCTURE.find(m => m.id === cat.moduleId);
+      const showMod = state.module === "all" && mod.id !== curMod;
+      if (showMod) { curMod = mod.id; }
+      const cTotal = COURSES.filter(x => x.cat === g.catId).length;
+      out += `${showMod ? `<div class="module-header"><div class="module-title"><span class="dot"></span>${mod.name}<span class="mcount">${COURSES.filter(x => CATS[x.cat].moduleId === mod.id).length} itens</span></div></div>` : ""}
+        <div class="cat-header"><div class="cat-title">${cat.name}<span class="cc">${cTotal} vídeos</span></div><div class="cat-line"></div></div>
+        <div class="grid">${g.items.map(cardHtml).join("")}</div>`;
+    });
+  } else {
+    const cat = CATS[state.cat];
+    out = `<div class="grid">${list.map(cardHtml).join("")}</div>`;
+  }
+  content.innerHTML = out;
+}
+
+function renderChips() {
+  const mChips = document.getElementById("module-chips");
+  const cChips = document.getElementById("cat-chips");
+  // module chips
+  let mh = `<button class="chip ${state.module==="all"?"active":""}" data-module="all">Tudo <span class="cnt">${COURSES.length}</span></button>`;
+  STRUCTURE.forEach(m => {
+    const total = COURSES.filter(c => CATS[c.cat].moduleId === m.id).length;
+    mh += `<button class="chip ${state.module===m.id?"active":""}" data-module="${m.id}">${m.name} <span class="cnt">${total}</span></button>`;
+  });
+  mChips.innerHTML = `<span class="row-label">Módulos</span>` + mh;
+  // category chips — depend on selected module
+  let ch = "";
+  const mods = state.module === "all" ? STRUCTURE : STRUCTURE.filter(m => m.id === state.module);
+  if (state.module !== "all") {
+    mods.forEach(m => m.cats.forEach(c => {
+      const total = COURSES.filter(x => x.cat === c.id).length;
+      ch += `<button class="chip ${state.cat===c.id?"active":""}" data-cat="${c.id}">${c.name} <span class="cnt">${total}</span></button>`;
+    }));
+  } else {
+    ch = `<span class="row-label" style="margin-left:2px">Selecione um módulo para filtrar por tópico, ou veja todos abaixo ↓</span>`;
+  }
+  cChips.innerHTML = `<span class="row-label">Tópicos</span>` + ch;
+
+  mChips.querySelectorAll("[data-module]").forEach(b => b.onclick = () => {
+    state.module = b.dataset.module; state.cat = "all"; renderChips(); render();
+  });
+  cChips.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => {
+    state.cat = b.dataset.cat; renderChips(); render();
+  });
+}
+
+// ===== Stats =====
+(function stats() {
+  const uniq = new Set(COURSES.map(c => c.courseId)).size;
+  const totalViews = COURSES.reduce((s, c) => s + c.views, 0);
+  const mp4 = COURSES.filter(c => YT[c.courseId]).length;
+  document.getElementById("st-videos").textContent = COURSES.length;
+  document.getElementById("st-views").textContent = nf(totalViews);
+  document.getElementById("st-mp4").textContent = mp4;
+})();
+
+// ===== Events =====
+document.getElementById("search").addEventListener("input", e => { state.q = e.target.value; render(); });
+document.getElementById("sort").addEventListener("change", e => { state.sort = e.target.value; render(); });
+
+renderChips();
+render();
+</script>
+</body>
+</html>
